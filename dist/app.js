@@ -2153,7 +2153,11 @@ function init() {
     e.preventDefault();
     installPrompt = e;
   });
-  if ("serviceWorker" in navigator && location.protocol !== "file:")
+  if (
+    "serviceWorker" in navigator &&
+    location.protocol !== "file:" &&
+    !navigator.userAgent.includes("Electron/")
+  )
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   document.documentElement.lang = locales[lang];
   settingsChanged();
