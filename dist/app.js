@@ -1531,17 +1531,6 @@ function messenger() {
 let model = null,
   loading = false,
   serverAI = false;
-if (
-  location.protocol !== "file:" &&
-  !location.hostname.endsWith("github.io") &&
-  !location.hostname.endsWith("chatgpt.site")
-)
-  fetch("./api/status")
-    .then((r) => r.json())
-    .then((data) => {
-      serverAI = data.ai === true;
-    })
-    .catch(() => {});
 async function loadAI() {
   if (loading || model) return;
   loading = true;
@@ -1571,9 +1560,11 @@ async function loadAI() {
 const aiMode = () =>
   prefs.model === 1 && model
     ? "Qwen 2.5"
-    : prefs.model === 0 && serverAI
-      ? "API"
-      : T("Сценарный чат|Scripted chat|Chat sin IA|定型会話");
+    : prefs.model === 0 && connection.model
+      ? "API · " + connection.model
+      : prefs.model === 0 && serverAI
+        ? "API"
+        : T("Сценарный чат|Scripted chat|Chat sin IA|定型会話");
 const tongues = ["ru-RU", "en-US", "es-ES", "ja-JP"];
 function chat(id) {
   openApp("Messenger · " + name(id));
@@ -1663,23 +1654,31 @@ function chat(id) {
       .map((m) => ({ ...m, content: m.content.slice(0, 500) }));
     let reply;
     try {
-      if (model && prefs.model === 1) {
+      if (
+        (model && prefs.model === 1) ||
+        (prefs.model === 0 && connection.model)
+      ) {
         const role = [
           "a playful exchange student who loves music",
           "a direct and kind basketball player",
           "a thoughtful poet",
         ][ids.indexOf(id)];
-        const res = await model.chat.completions.create({
-          messages: [
-            {
-              role: "system",
-              content: `You are ${name(id)}, ${role} in Romance Academy. Reply briefly in ${locales[lang]}. Student name, interests, memories, bond, choices and past runs: ${context}`,
-            },
-            ...messages,
-          ],
-          max_tokens: 128,
-        });
-        reply = res.choices[0].message.content;
+        const conversation = [
+          {
+            role: "system",
+            content: `You are ${name(id)}, ${role} in Romance Academy. Reply briefly in ${locales[lang]}. Student name, interests, memories, bond, choices and past runs: ${context}`,
+          },
+          ...messages,
+        ];
+        if (prefs.model === 0)
+          reply = await connectAI(connection, conversation);
+        else {
+          const res = await model.chat.completions.create({
+            messages: conversation,
+            max_tokens: 128,
+          });
+          reply = res.choices[0].message.content;
+        }
       } else if (serverAI && prefs.model === 0) {
         const r = await fetch("./api/chat", {
           method: "POST",
@@ -1784,7 +1783,15 @@ function settings() {
       location.reload();
     },
   );
-  put(stylePicker(), row(langs, btn(ui[9], saves), btn("Studio", studio)));
+  put(
+    stylePicker(),
+    row(
+      btn(connectionTitle(), connections, "", "connections-button"),
+      langs,
+      btn(ui[9], saves),
+      btn("Studio", studio),
+    ),
+  );
   for (const [key, label] of [
     ["dark", "Тёмная тема|Dark theme|Tema oscuro|ダーク"],
     ["crt", "CRT"],
@@ -2163,7 +2170,6 @@ function init() {
   settingsChanged();
   display();
 }
-init();
 
 function rendezvous(id, rank) {
   const a = w(),

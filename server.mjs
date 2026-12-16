@@ -32,13 +32,20 @@ function json(res, code, value) {
   });
   res.end(JSON.stringify(value));
 }
-export function createApp(env = process.env) {
+export function createApp(env = process.env, localHandler = null) {
   const requests = new Map();
   const enabled = Boolean(env.LLM_API_URL && env.LLM_MODEL);
   return http.createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "same-origin");
-    const url = new URL(req.url, "http://localhost");
+    let url;
+    try {
+      url = new URL(req.url, "http://localhost");
+      if (localHandler && (await localHandler(req, res, url, json))) return;
+    } catch {
+      json(res, 400, { error: "Invalid request" });
+      return;
+    }
     if (url.pathname === "/api/status") {
       json(res, 200, { ai: enabled });
       return;
@@ -220,8 +227,18 @@ if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const port = Number(process.env.PORT) || 4173;
-  createApp().listen(port, "127.0.0.1", () =>
-    console.log(`Romance Academy 7: http://127.0.0.1:${port}`),
-  );
+  import("./listener.mjs")
+    .then(({ startGame }) =>
+      startGame({
+        defaultPort: Number(process.env.PORT) || 4173,
+        configFile: fileURLToPath(
+          new URL("./.rokko-local.json", import.meta.url),
+        ),
+        onChange: (origin) => console.log("Romance Academy 7: " + origin + "/"),
+      }),
+    )
+    .catch((error) => {
+      console.error(error.message);
+      process.exitCode = 1;
+    });
 }

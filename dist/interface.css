@@ -750,3 +750,64 @@
   }
 }
 
+.net-card {
+  border: 1px solid var(--edge, var(--shade));
+  border-radius: 10px;
+  padding: 12px 15px;
+  margin-bottom: 12px;
+  background: var(--face);
+}
+#content .net-card h3 {
+  margin: 0 0 10px;
+}
+.net-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(78px, 24%);
+  gap: 12px;
+}
+.net-card label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  min-width: 0;
+}
+.net-card input {
+  margin: 4px 0 6px;
+  font:
+    16px/1.25 Consolas,
+    monospace;
+  min-width: 0;
+}
+.net-card .url-preview {
+  font:
+    13px/1.5 Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  margin-bottom: 8px;
+}
+.net-card .net-status:empty {
+  display: none;
+}
+#content .net-status {
+  font-weight: 700;
+  margin: 6px 0 0;
+}
+.net-card .row {
+  margin: 10px 0 4px;
+}
+[data-style="win98"] .net-card {
+  border-radius: 0;
+}
+@media (max-width: 420px) {
+  .net-card {
+    padding: 10px;
+  }
+  .net-fields {
+    gap: 6px;
+  }
+  .net-card input {
+    padding: 8px 6px;
+  }
+  .net-card .row button {
+    padding: 6px 8px;
+  }
+}

@@ -9,3 +9,5 @@ node_modules/
 .openai/
 
 build/
+
+.rokko-local.json*
