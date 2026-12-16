@@ -1,10 +1,24 @@
 {
   "name": "romance-academy-web",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "desktop": "electron .",
+    "windows": "node pack.mjs",
+    "offline": "node offline.mjs"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@mlc-ai/web-llm": "^0.2.89",
+    "electron": "^45.7.0",
+    "prettier": "^3.10.3"
+  },
+  "main": "desktop.cjs"
 }
