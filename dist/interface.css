@@ -1,0 +1,354 @@
+﻿.style-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 16px;
+}
+.style-picker legend {
+  font-size: 1.05rem;
+  font-weight: 800;
+  padding: 0 0 9px;
+}
+.style-picker label {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  position: relative;
+  padding: 76px 4px 9px;
+  cursor: pointer;
+  background: var(--paper);
+  border: 2px solid var(--line);
+  font-weight: 700;
+}
+.style-picker label:has(:checked) {
+  background: var(--face);
+  outline: 2px solid var(--selection, #a345aa);
+  outline-offset: 1px;
+}
+.style-picker label:hover {
+  border-color: var(--selection, #a345aa);
+}
+.style-picker input {
+  margin: 0;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  box-shadow: none;
+  accent-color: var(--selection, #913d9c);
+}
+.sample {
+  position: absolute;
+  inset: 6px 6px auto;
+  height: 62px;
+  background: linear-gradient(#7bd1ff, #f6dafe 76%, #c7a2e9 76%);
+}
+.sample:before,
+.sample:after {
+  content: "";
+  position: absolute;
+  display: block;
+}
+.sample:before {
+  width: 55%;
+  height: 35px;
+  top: 10px;
+  left: 22%;
+  background:
+    linear-gradient(95deg, #6539b9, #ef7fce) top/100% 9px no-repeat,
+    #efe7ff;
+  border: 2px solid #fff;
+  outline: 1px solid #5a3b87;
+  box-shadow: 3px 3px #52347780;
+}
+.sample:after {
+  left: 36%;
+  width: 27%;
+  height: 8px;
+  top: 31px;
+  background: #ff99cb;
+  border: 1px solid #76407f;
+  box-shadow: inset 1px 1px white;
+}
+.sample.win98 {
+  background: linear-gradient(#008080 83%, #fff 83% 86%, silver 86%);
+}
+.sample.win98:before {
+  background:
+    linear-gradient(90deg, navy, #1084d0) top/100% 9px no-repeat,
+    silver;
+  border: 2px outset white;
+  outline: none;
+  box-shadow: 1px 1px black;
+}
+.sample.win98:after {
+  background: silver;
+  border-color: white black black white;
+  box-shadow: inset -1px -1px gray;
+}
+@media (max-width: 440px) {
+  .style-picker label {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .style-picker {
+    gap: 9px;
+  }
+}
+
+/* Classic desktop chrome. Keep the illustrated game and the two samples intact. */
+:root[data-style="win98"] {
+  --ink: #111;
+  --paper: white;
+  --face: #c0c0c0;
+  --light: white;
+  --shade: #808080;
+  --line: #141414;
+  --selection: #000080;
+  --bar: linear-gradient(90deg, #000080, #1084d0);
+  --raised:
+    inset 1px 1px var(--light), inset -1px -1px var(--line),
+    inset 2px 2px var(--face), inset -2px -2px var(--shade);
+  --sunken:
+    inset 1px 1px var(--shade), inset -1px -1px var(--light),
+    inset 2px 2px var(--line), inset -2px -2px var(--face);
+  background: #008080;
+  font-family: Tahoma, Arial, sans-serif;
+  font-weight: 400;
+}
+:root[data-style="win98"].dark {
+  background: #003f41;
+  --ink: #f7f7f7;
+  --face: #353942;
+  --paper: #202329;
+  --shade: #17191c;
+  --light: #858994;
+  --line: #080b0e;
+  --selection: #417acc;
+  --bar: linear-gradient(90deg, #09194d, #185a8f);
+  color-scheme: dark;
+}
+[data-style="win98"] :is(#sky, #weather, .sparkles) {
+  display: none;
+}
+[data-style="win98"] #memo:before {
+  display: none;
+}
+[data-style="win98"] :is(.window, footer, #memo, #dialogue-panel) {
+  background: var(--face);
+  color: var(--ink);
+  border: 0;
+  box-shadow: var(--raised);
+}
+[data-style="win98"] .window {
+  padding: 4px;
+}
+[data-style="win98"] header {
+  min-height: 30px;
+  letter-spacing: 0;
+  padding: 3px 4px;
+  gap: 3px;
+}
+[data-style="win98"] header b {
+  font-size: 0.94rem;
+  text-shadow: none;
+  font-weight: 700;
+}
+[data-style="win98"] header span {
+  font:
+    13px Tahoma,
+    Arial,
+    sans-serif;
+  text-shadow: none;
+}
+[data-style="win98"] :is(button, select, .primary) {
+  color: var(--ink);
+  background: var(--face);
+  border: 0;
+  box-shadow: var(--raised);
+  font-weight: 400;
+}
+[data-style="win98"] header button {
+  font-weight: 700;
+  min-height: 22px;
+  width: 23px;
+}
+[data-style="win98"]
+  :is(#menu button:first-child, #start-menu, #modal .primary) {
+  font-weight: 700;
+}
+[data-style="win98"] #menu button:first-child {
+  outline: 2px solid var(--line);
+}
+[data-style="win98"] :is(button, select):focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: -5px;
+}
+[data-style="win98"]
+  :is(
+    button:hover,
+    #menu button:hover,
+    #memo button:hover,
+    #modal button:hover
+  ) {
+  outline: 1px dotted currentColor;
+  outline-offset: -5px;
+  transform: none;
+}
+[data-style="win98"]
+  :is(
+    button:active,
+    button.on,
+    #menu button:active,
+    #game-tab,
+    #modal button:active,
+    #tray span
+  ) {
+  box-shadow: var(--sunken);
+  transform: none;
+}
+[data-style="win98"] #game-tab {
+  font-weight: bold;
+  background: repeating-conic-gradient(var(--face) 0 25%, var(--paper) 0 50%)
+    0/2px 2px;
+}
+[data-style="win98"] #tray {
+  gap: 3px;
+}
+[data-style="win98"] #tray span {
+  font:
+    14px Tahoma,
+    Arial,
+    sans-serif;
+}
+[data-style="win98"]
+  :is(
+    #stage,
+    #content,
+    .chat-log,
+    .track,
+    textarea,
+    input:not([type="radio"], [type="range"])
+  ) {
+  border: 0;
+  box-shadow: var(--sunken);
+}
+[data-style="win98"] .track {
+  padding: 2px;
+  height: 15px;
+  background: var(--paper);
+}
+[data-style="win98"] .track i {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--selection) 0 8px,
+    transparent 8px 10px
+  );
+  box-shadow: none;
+}
+[data-style="win98"] :is(.person b, #choices button:before) {
+  color: var(--selection);
+}
+[data-style="win98"].dark .person b {
+  color: #ffaccb;
+}
+[data-style="win98"] #memo {
+  margin: 0;
+  transform: none;
+}
+[data-style="win98"] #memo strong {
+  display: block;
+  background: var(--bar);
+  color: white;
+  font-size: 0.94rem;
+  padding: 5px;
+  margin: -10px -12px 10px;
+}
+[data-style="win98"] #memo {
+  padding: 14px 16px;
+}
+[data-style="win98"] #shortcuts button {
+  color: #fff;
+  font-weight: 400;
+  background: none;
+  box-shadow: none;
+  text-shadow: 1px 1px #004040;
+}
+[data-style="win98"] #shortcuts button span {
+  background: transparent;
+}
+[data-style="win98"] #shortcuts button:is(:hover, :focus-visible) span {
+  background: var(--selection);
+}
+[data-style="win98"] #shortcuts img {
+  filter: none;
+  transform: none;
+}
+[data-style="win98"] #stage:not(.playing):before {
+  background: linear-gradient(90deg, #e9f6ffbf, transparent 86%);
+}
+[data-style="win98"] #ribbon {
+  background: navy;
+  box-shadow: 1px 1px #fff;
+  font:
+    700 13px Tahoma,
+    Arial,
+    sans-serif;
+}
+[data-style="win98"] #ribbon:before,
+[data-style="win98"] #ribbon:after {
+  content: none;
+}
+[data-style="win98"] #speaker {
+  box-shadow: none;
+}
+[data-style="win98"] .bubble.user {
+  background: var(--selection);
+  color: white;
+}
+[data-style="win98"] dialog::backdrop {
+  background: #0003;
+  backdrop-filter: none;
+}
+[data-style="win98"] .style-picker label {
+  border: 0;
+  box-shadow: var(--sunken);
+}
+@media (max-width: 365px) {
+  [data-style="win98"] #game header b {
+    font-size: 12px;
+  }
+}
+
+[data-style="win98"] #menu button,
+[data-style="win98"] #menu button:first-child,
+[data-style="win98"] #memo button,
+[data-style="win98"] header button:last-child:not(#profile-button),
+[data-style="win98"] #modal .primary {
+  background: var(--face);
+  color: var(--ink);
+  box-shadow: var(--raised);
+}
+[data-style="win98"] #menu button:active,
+[data-style="win98"] #modal .primary:active {
+  box-shadow: var(--sunken);
+}
+[data-style="win98"] #shortcuts button:active {
+  box-shadow: none;
+}
+[data-style="win98"] #tray span {
+  box-shadow: var(--sunken);
+}
+[data-style="win98"] #menu button:first-child {
+  font-weight: bold;
+}
+#content input[type="range"] {
+  box-shadow: none;
+  padding: 0;
+  accent-color: var(--selection, #853baf);
+}

@@ -80,12 +80,14 @@ const prefs = {
   speed: 25,
   voice: false,
   crt: false,
+  style: "y2k",
   dark: false,
   reduced: false,
   horror: true,
   model: 0,
   ...read(prefsKey),
 };
+if (prefs.style !== "win98") prefs.style = "y2k";
 function unpack(raw) {
   const data = E.restore(raw, S);
   data.world = W.restore(raw.world);
@@ -171,6 +173,15 @@ function ask(text, fn) {
 }
 function settingsChanged() {
   write(prefsKey, prefs);
+  document.documentElement.dataset.style = prefs.style;
+  document.querySelector('meta[name="theme-color"]').content =
+    prefs.style === "win98"
+      ? prefs.dark
+        ? "#003f41"
+        : "#008080"
+      : prefs.dark
+        ? "#3c315d"
+        : "#8463d7";
   document.documentElement.className = ["dark", "crt", "reduced"]
     .filter((k) => prefs[k])
     .join(" ");
@@ -358,7 +369,7 @@ function renderHUD() {
     $(id).setAttribute("aria-label", title);
   }
   $("save-button").replaceChildren(img(icon("disk:c294ff"), "pixel"));
-  $("settings-button").replaceChildren(img(icon("sun:ffd368"), "pixel"));
+  $("settings-button").replaceChildren(img(icon("gear:93d7ff"), "pixel"));
 }
 const apps = () => [
   [ui[0], "map:59e4bf", map],
@@ -1733,6 +1744,36 @@ function chat(id) {
     }
   }
 }
+function stylePicker() {
+  const picker = el("fieldset", "", "style-picker");
+  picker.append(
+    el(
+      "legend",
+      T("Стиль интерфейса|Interface style|Estilo de interfaz|画面スタイル"),
+    ),
+  );
+  for (const [value, title] of [
+    ["y2k", "Y2K"],
+    ["win98", "Windows 98"],
+  ]) {
+    const radio = el("input");
+    radio.type = "radio";
+    radio.name = "interface-style";
+    radio.value = value;
+    radio.checked = prefs.style === value;
+    radio.onchange = () => {
+      prefs.style = value;
+      settingsChanged();
+      drawCostume();
+    };
+    const preview = el("span", "", "sample " + value);
+    preview.setAttribute("aria-hidden", "true");
+    const option = el("label");
+    option.append(preview, radio, el("span", title));
+    picker.append(option);
+  }
+  return picker;
+}
 function settings() {
   openApp("Rokko Settings");
   const langs = select(
@@ -1743,7 +1784,7 @@ function settings() {
       location.reload();
     },
   );
-  put(row(langs, btn(ui[9], saves), btn("Studio", studio)));
+  put(stylePicker(), row(langs, btn(ui[9], saves), btn("Studio", studio)));
   for (const [key, label] of [
     ["dark", "Тёмная тема|Dark theme|Tema oscuro|ダーク"],
     ["crt", "CRT"],

@@ -27,9 +27,18 @@ async function run() {
       state = () =>
         p.evaluate(() => JSON.parse(localStorage.getItem("ra7.web.save.v1")));
     await p.goto("http://127.0.0.1:" + server.address().port);
+    const skin = () => p.locator("html").getAttribute("data-style");
+    assert.equal(await skin(), "y2k");
     await click("#start-button");
     await p.locator("[autocomplete=nickname]").fill("Мира");
     await click("#content .primary");
+    const initialSave = await state();
+    await click("#settings-button");
+    await p.getByRole("radio", { name: "Windows 98" }).check();
+    assert.equal(await skin(), "win98");
+    assert.equal(await p.locator("#sky").isVisible(), false);
+    await close();
+    assert.deepEqual(await state(), initialSave);
     const play = async () => {
       for (
         let i = 0;
@@ -117,9 +126,18 @@ async function run() {
     await click("#content .row button");
     await close();
     await p.reload();
+    assert.equal(await skin(), "win98");
     await click("#continue-button");
     assert.equal((await state()).name, "Мира");
     await p.setViewportSize({ width: 390, height: 844 });
+    await click("#settings-button");
+    await p.getByText(/Тёмная тема/).click();
+    assert.ok(await p.getByRole("radio", { name: "Windows 98" }).isChecked());
+    await p.getByRole("radio", { name: "Y2K" }).check();
+    assert.equal(await skin(), "y2k");
+    assert.equal(await p.locator("#sky").isVisible(), true);
+    assert.ok(await p.locator("html.dark").count());
+    await close();
     await click("#tools button:nth-child(4)");
     for (let i = 0; i < 9; i++) {
       await p.locator("#content .grid button").nth(i).click();
@@ -144,6 +162,8 @@ async function run() {
     await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
     await context.setOffline(true);
     await p.reload();
+    assert.equal(await skin(), "y2k");
+    assert.ok(await p.locator("html.dark").count());
     await click("#continue-button");
     assert.equal(await p.locator("#speaker").textContent(), "Monika");
     for (const lang of ["en", "es", "ja"]) {
