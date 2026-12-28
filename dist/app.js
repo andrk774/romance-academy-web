@@ -193,7 +193,7 @@ function play(file) {
   if (file) track = file;
   if (!track) track = "menutheme.mp3";
   if (!music.src.endsWith("/" + track)) music.src = "assets/" + track;
-  if (prefs.sound) music.play().catch(() => {});
+  if (prefs.sound && !document.hidden) music.play().catch(() => {});
 }
 function toggleSound() {
   prefs.sound = !prefs.sound;
@@ -544,6 +544,7 @@ function resume(animate = false) {
     typing = true;
     let k = 0;
     timer = setInterval(() => {
+      if (document.hidden) return;
       $("dialogue-text").textContent = line.slice(0, ++k);
       if (k >= line.length) finish();
     }, prefs.speed);
@@ -573,7 +574,7 @@ function finish() {
 }
 function schedule() {
   clearTimeout(autotimer);
-  if (auto && !home && !modal.open && !typing && !S.nodes[s.node].choices)
+  if (!document.hidden && auto && !home && !modal.open && !typing && !S.nodes[s.node].choices)
     autotimer = setTimeout(
       next,
       Math.max(2700, $("dialogue-text").textContent.length * 58),
@@ -1287,12 +1288,13 @@ function mini(i) {
     const lane = group("lane"),
       ball = el("b", rhythm ? "♫" : "🏀");
     lane.append(ball);
-    const start = performance.now(),
+    const playClock = PageLifecycle.clock(document);
+    const start = playClock.now(),
       period = rhythm ? 750 : 1050;
     function beat() {
-      const t = (performance.now() - start) / period;
+      const t = (playClock.now() - start) / period;
       const index = Math.floor(t - 0.5);
-      if (index > beatIndex) {
+      if (!document.hidden && index > beatIndex) {
         pulse(index);
         beatIndex = index;
       }
@@ -1301,6 +1303,7 @@ function mini(i) {
     }
     beat();
     dispose = () => {
+      playClock.close();
       cancelAnimationFrame(raf);
       if (audio) {
         audio.close();
@@ -1316,7 +1319,7 @@ function mini(i) {
     const hit = btn(
       rhythm ? "♫" : "🏀",
       () => {
-        const turn = Math.floor((performance.now() - start) / period);
+        const turn = Math.floor((playClock.now() - start) / period);
         if (last === turn) return;
         last = turn;
         attempts++;
@@ -1422,6 +1425,7 @@ function mini(i) {
     board.append(...cells);
     put(board);
     const tick = () => {
+      if (document.hidden) return;
       if (moves++ >= 14) return lose();
       status.textContent = symbol + " " + score + " / 6 · " + moves + " / 14";
       pos = random(9);
@@ -2141,6 +2145,8 @@ function init() {
   }, 165);
   document.onvisibilitychange = () => {
     if (document.hidden) {
+      save();
+      window.speechSynthesis?.cancel();
       music.pause();
       clearTimeout(autotimer);
     } else {
@@ -2148,6 +2154,7 @@ function init() {
       schedule();
     }
   };
+  window.addEventListener('pagehide', () => { save(); music.pause(); clearTimeout(autotimer); window.speechSynthesis?.cancel(); });
   for (const [id, label] of Object.entries({
     minimize: "Minimize",
     "home-button": ui[13],

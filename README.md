@@ -57,3 +57,6 @@ npm.cmd run windows
 
 После изменений dist обновляйте список и версию офлайн-кэша через `node offline.mjs`. При отправке в main GitHub Actions запускает тесты и публикует только dist. WebLLM и шрифты Nunito и Press Start 2P поставляются локально, условия распространения лежат рядом с файлами.
 
+
+
+Локальные изменения и границы проверки: [APK insights](docs/APK-INSIGHTS.md).
