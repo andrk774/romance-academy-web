@@ -124,9 +124,12 @@ function toast(text) {
   toastTimer = setTimeout(() => (n.textContent = ""), 3200);
 }
 function save() {
-  s.savedAt = new Date().toISOString();
-  write(saveKey, s);
+  const savedAt = new Date().toISOString();
+  const saved = write(saveKey, { ...s, savedAt });
+  if (saved) s.savedAt = savedAt;
+  // The HUD shows live gameplay even when offline storage fails.
   renderHUD();
+  return saved;
 }
 function stop() {
   dispose();
@@ -1905,9 +1908,8 @@ function saves() {
       load = btn(ui[19], () => replace(data));
     load.disabled = !data;
     const store = () => {
-      save();
-      write(key, s);
-      saves();
+      // Reopening the dialog clears the storage error toast.
+      if (save() && write(key, s)) saves();
     };
     put(
       row(
